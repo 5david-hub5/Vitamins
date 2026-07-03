@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Витамины и минералы — справочник и конструктор рациона</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#3f9d6a">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Витамины">
+<style>
+:root{
+  --bg:#f6f8f6; --card:#ffffff; --ink:#20302a; --muted:#6b7d73;
+  --line:#e4ebe5; --accent:#3f9d6a; --accent-soft:#e7f4ec;
+  --warn:#c9832b; --shadow:0 1px 3px rgba(30,60,40,.06),0 6px 20px rgba(30,60,40,.05);
+  --fat:#e8a13a; --water:#4aa3d8; --macro:#7b6cd0; --micro:#3f9d6a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+header{padding:34px 20px 24px;text-align:center;background:linear-gradient(180deg,#eef6f0,#f6f8f6)}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:-.5px}
+header p{margin:0;color:var(--muted);font-size:15px}
+.install-btn{margin-top:14px;border:0;background:var(--accent);color:#fff;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.install-btn:hover{filter:brightness(.97)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;justify-content:center;margin:22px auto 8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);padding:9px 18px;border-radius:999px;
+  cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);transition:.15s}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Controls */
+.controls{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px 0 10px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.active{background:var(--accent-soft);color:var(--accent)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--muted);margin:4px 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* Grid of elements */
+.section-title{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.el{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;cursor:pointer;
+  box-shadow:var(--shadow);transition:.15s;border-left:4px solid var(--line)}
+.el:hover{transform:translateY(-2px)}
+.el .sym{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.el .nm{font-size:16.5px;font-weight:700;margin:2px 0 4px}
+.el .ds{font-size:12.5px;color:var(--muted)}
+.el .nr{font-size:12px;color:var(--accent);font-weight:600;margin-top:8px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(24,40,32,.45);display:none;align-items:flex-start;justify-content:center;
+  padding:40px 16px;z-index:50;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:18px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.modal-head{padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+.modal-head .sym{font-size:12px;font-weight:700;color:var(--muted)}
+.modal-head h2{margin:3px 0 6px;font-size:23px}
+.modal-head p{margin:0;color:var(--muted);font-size:14px}
+.norms{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.norm-pill{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600}
+.modal-body{padding:8px 24px 24px}
+.modal-body h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:18px 0 8px}
+.food{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.food:last-child{border-bottom:0}
+.food .fn{flex:1;font-weight:600;font-size:14.5px}
+.food .fc{font-size:12px;color:var(--muted)}
+.food .fg{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:3px}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.hi{background:#fbeeda;color:var(--warn)}
+.close{position:absolute;top:0;right:0}
+.modal-x{background:transparent;border:0;font-size:26px;color:var(--muted);cursor:pointer;padding:14px 18px;line-height:1}
+
+/* Diet builder */
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+@media(max-width:820px){.builder{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:16px}
+.addrow{display:flex;gap:8px;margin-bottom:14px}
+.addrow select,.addrow input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit}
+.addrow select{flex:1}
+.addrow input{width:78px}
+.addrow button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;font-size:14px}
+.plate-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.plate-item .pn{flex:1;font-weight:600}
+.plate-item .pg{color:var(--muted);font-size:13px}
+.plate-item button{border:0;background:#f2f0f0;border-radius:8px;width:26px;height:26px;cursor:pointer;color:var(--muted);font-size:16px}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:20px 0}
+.kcal{margin-top:12px;font-size:13px;color:var(--muted)}
+.nutrow{margin:9px 0}
+.nutrow .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.nutrow .top b{font-weight:600}
+.nutrow .pct{font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#eef1ee;border-radius:6px;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.bar > i.full{background:var(--accent)}
+.bar > i.low{background:#e0b64d}
+.bar > i.over{background:#d98b6a}
+.grp-h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 6px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+.dietbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.bigbtn{border:0;background:var(--accent);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.bigbtn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.bigbtn:hover{filter:brightness(.97)}
+.miniToggle{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.plate-item{flex-direction:column;align-items:stretch}
+.pi-main{display:flex;align-items:center;gap:8px}
+.pi-main .pn{flex:1;font-weight:600}
+.pg-in{width:62px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit}
+.pi-swap{margin-top:7px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.pi-swap select{flex:1;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12.5px;font-family:inherit}
+.pick{margin-top:8px;display:flex;gap:6px}
+.pick select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit}
+.pick button{border:0;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:0 12px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.note{font-size:12px;color:var(--muted);margin-top:26px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Витамины и минералы</h1>
+  <p>Справочник источников в продуктах + конструктор суточного рациона</p>
+  <button id="installBtn" class="install-btn" hidden>⤓ Установить приложение</button>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" data-view="ref">Справочник</button>
+    <button class="tab" data-view="diet">Конструктор рациона</button>
+  </div>
+
+  <!-- REFERENCE VIEW -->
+  <div id="view-ref">
+    <div class="controls">
+      <div class="seg" id="sexSeg">
+        <button data-sex="f" class="active">Норма для женщин</button>
+        <button data-sex="m">Норма для мужчин</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--fat)"></i>Жирорастворимые</span>
+      <span><i class="dot" style="background:var(--water)"></i>Водорастворимые</span>
+      <span><i class="dot" style="background:var(--macro)"></i>Макроэлементы</span>
+      <span><i class="dot" style="background:var(--micro)"></i>Микроэлементы</span>
+    </div>
+    <div id="groups"></div>
+  </div>
+
+  <!-- DIET VIEW -->
+  <div id="view-diet" style="display:none">
+    <div class="controls">
+      <div class="seg" id="sexSeg2">
+        <button data-sex="f" class="active">Норма для женщин</button>
+        <button data-sex="m">Норма для мужчин</button>
+      </div>
+    </div>
+    <div class="dietbtns">
+      <button id="autoBtn" class="bigbtn">🎲 Подобрать рацион на 100%</button>
+      <button id="byNutBtn" class="bigbtn ghost">Собрать по элементам</button>
+      <button id="clearBtn" class="bigbtn ghost">Очистить</button>
+    </div>
+    <div class="builder">
+      <div class="panel">
+        <h3>Ваш рацион на день</h3>
+        <div class="addrow">
+          <select id="foodSelect"></select>
+          <input id="foodGrams" type="number" min="1" value="100" title="граммы">
+          <button id="addFood">+</button>
+        </div>
+        <div id="plate"></div>
+        <div class="kcal" id="kcalLine"></div>
+        <div class="hint">Меняйте граммы прямо в списке. У продуктов, подобранных автоматически, есть строка «↔ заменить» — выберите другой источник того же элемента, если этот вы не едите.</div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <h3 style="margin:0">Покрытие суточной нормы</h3>
+          <label class="miniToggle"><input type="checkbox" id="editMode"> подбор по элементам</label>
+        </div>
+        <div id="coverage"><div class="empty">Добавьте продукты или нажмите «Подобрать рацион на 100%».</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    Значения — усреднённые справочные (содержание на 100 г продукта, рекомендуемые суточные нормы для взрослых).
+    Для части элементов (сера, хлор, фтор, хром, кобальт, бор, кремний, ванадий) официальные нормы РФ/ВОЗ не установлены —
+    приведены ориентировочные адекватные уровни потребления. Не заменяет консультацию врача.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" style="position:relative">
+    <div class="close"><button class="modal-x" id="modalX">×</button></div>
+    <div class="modal-head" id="mHead"></div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* ==== ДАННЫЕ ====
+   norm: {m, f} — суточная норма (в ед. unit) для мужчин/женщин
+   foods: [название, содержание на 100 г]  (в тех же ед., что unit)
+   approx: true — норма ориентировочная (нет офиц. RDA)
+*/
+const DATA = [
+/* --- Жирорастворимые витамины --- */
+{sym:"Витамин A",nm:"Ретинол",grp:"fat",unit:"мкг",norm:{m:900,f:700},ds:"Зрение, кожа, иммунитет",
+ foods:[["Говяжья печень",9440],["Морковь",835],["Батат",709],["Курага",180],["Тыква",426],["Шпинат",469],["Яичный желток",191],["Сливочное масло",684]]},
+{sym:"Витамин D",nm:"Кальциферол",grp:"fat",unit:"мкг",norm:{m:15,f:15},ds:"Усвоение кальция, прочность костей",
+ foods:[["Жир печени трески",250],["Сельдь",21],["Скумбрия",16],["Лосось",11],["Тунец",5.7],["Яичный желток",5.4]]},
+{sym:"Витамин E",nm:"Токоферол",grp:"fat",unit:"мг",norm:{m:15,f:15},ds:"Антиоксидант, защита клеток",
+ foods:[["Масло зародышей пшеницы",149],["Подсолнечное масло",41],["Семечки подсолнечника",35],["Миндаль",26],["Фундук",15],["Арахис",8.3]]},
+{sym:"Витамин K1",nm:"Филлохинон",grp:"fat",unit:"мкг",norm:{m:120,f:90},ds:"Свёртываемость крови (растительная форма)",
+ foods:[["Петрушка",1640],["Капуста кале",817],["Шпинат",483],["Брюссельская капуста",177],["Брокколи",141],["Зелёный лук",207]]},
+{sym:"Витамин K2",nm:"Менахинон",grp:"fat",unit:"мкг",norm:{m:120,f:90},ds:"Здоровье сосудов и костей (животная/ферментир. форма)",approx:true,
+ foods:[["Натто",1000],["Гусиная печень",369],["Сыр",76],["Курица",36],["Яичный желток",32],["Сливочное масло",15]]},
+/* --- Водорастворимые витамины --- */
+{sym:"Витамин C",nm:"Аскорбиновая кислота",grp:"water",unit:"мг",norm:{m:90,f:75},ds:"Синтез коллагена, иммунитет",
+ foods:[["Шиповник",426],["Чёрная смородина",181],["Красный перец",128],["Киви",93],["Брокколи",89],["Апельсин",53],["Клубника",59]]},
+{sym:"Витамин B1",nm:"Тиамин",grp:"water",unit:"мг",norm:{m:1.2,f:1.1},ds:"Углеводный обмен, нервы",
+ foods:[["Зародыши пшеницы",1.9],["Семечки подсолнечника",1.5],["Свинина",0.9],["Кедровые орехи",1.2],["Горох",0.9],["Овёс",0.76]]},
+{sym:"Витамин B2",nm:"Рибофлавин",grp:"water",unit:"мг",norm:{m:1.3,f:1.1},ds:"Клеточное дыхание, обмен жиров",
+ foods:[["Говяжья печень",3.4],["Миндаль",1.1],["Скумбрия",0.6],["Яйцо",0.46],["Грибы",0.4],["Молоко",0.18]]},
+{sym:"Витамин B3",nm:"Ниацин (PP)",grp:"water",unit:"мг",norm:{m:16,f:14},ds:"Выработка энергии, холестерин",
+ foods:[["Тунец",18],["Говяжья печень",13],["Арахис",12],["Индейка",11],["Курица",10],["Грибы",3.6]]},
+{sym:"Витамин B5",nm:"Пантотеновая к-та",grp:"water",unit:"мг",norm:{m:5,f:5},ds:"Синтез гормонов и жирных кислот",
+ foods:[["Говяжья печень",7],["Грибы",1.5],["Яйцо",1.5],["Авокадо",1.4],["Курица",1.3],["Семечки подсолнечника",1.1]]},
+{sym:"Витамин B6",nm:"Пиридоксин",grp:"water",unit:"мг",norm:{m:1.3,f:1.3},ds:"Обмен аминокислот, работа мозга",
+ foods:[["Фисташки",1.7],["Говяжья печень",1.0],["Тунец",0.9],["Курица",0.55],["Банан",0.37],["Картофель",0.3]]},
+{sym:"Витамин B7",nm:"Биотин",grp:"water",unit:"мкг",norm:{m:30,f:30},ds:"Волосы, ногти, кожа",
+ foods:[["Соя",60],["Яичный желток",50],["Говяжья печень",42],["Овсянка",20],["Грецкий орех",19],["Арахис",18]]},
+{sym:"Витамин B9",nm:"Фолиевая кислота",grp:"water",unit:"мкг",norm:{m:400,f:400},ds:"Деление клеток, кроветворение",
+ foods:[["Говяжья печень",290],["Шпинат",194],["Чечевица",181],["Спаржа",149],["Фасоль",130],["Авокадо",81]]},
+{sym:"Витамин B12",nm:"Цианокобаламин",grp:"water",unit:"мкг",norm:{m:2.4,f:2.4},ds:"Эритроциты, нервная система",
+ foods:[["Моллюски",98],["Говяжья печень",60],["Скумбрия",19],["Лосось",3.2],["Говядина",2.6],["Сыр",1.5],["Яйцо",1.1]]},
+/* --- Макроэлементы --- */
+{sym:"Кальций",nm:"Ca",grp:"macro",unit:"мг",norm:{m:1000,f:1000},ds:"Кости и зубы, сокращение мышц",
+ foods:[["Сыр пармезан",1180],["Кунжут",975],["Сардины",382],["Тофу",350],["Миндаль",264],["Молоко",120],["Творог",120]]},
+{sym:"Фосфор",nm:"P",grp:"macro",unit:"мг",norm:{m:700,f:700},ds:"Энергообмен (АТФ), скелет",
+ foods:[["Тыквенные семечки",1233],["Пшеничные отруби",1000],["Сыр",600],["Говяжья печень",490],["Рыба",250],["Чечевица",180]]},
+{sym:"Магний",nm:"Mg",grp:"macro",unit:"мг",norm:{m:400,f:310},ds:"Сердце, расслабление мышц, стресс",
+ foods:[["Тыквенные семечки",592],["Какао",499],["Кешью",292],["Миндаль",270],["Гречка",231],["Шпинат",79]]},
+{sym:"Калий",nm:"K",grp:"macro",unit:"мг",norm:{m:3400,f:2600},ds:"Водно-солевой баланс, давление",approx:true,
+ foods:[["Фасоль",1400],["Курага",1160],["Шпинат",558],["Авокадо",485],["Картофель",425],["Банан",358]]},
+{sym:"Натрий",nm:"Na",grp:"macro",unit:"мг",norm:{m:1500,f:1500},ds:"Баланс жидкости, нервные импульсы",approx:true,
+ foods:[["Поваренная соль",38700],["Соевый соус",5500],["Оливки",1550],["Ветчина",1200],["Сыр",600],["Хлеб",500]]},
+{sym:"Хлор",nm:"Cl",grp:"macro",unit:"мг",norm:{m:2300,f:2300},ds:"Желудочный сок, осмотическое давление",approx:true,
+ foods:[["Поваренная соль",60000],["Соевый соус",8500],["Морская капуста",2200],["Оливки",2000],["Хлеб",860],["Сыр",700]]},
+{sym:"Сера",nm:"S",grp:"macro",unit:"мг",norm:{m:850,f:850},ds:"Белки (коллаген, кератин), детокс",approx:true,
+ foods:[["Яичный желток",164],["Говядина",230],["Курица",300],["Рыба",210],["Чеснок",70],["Лук",65]]},
+/* --- Микроэлементы --- */
+{sym:"Железо",nm:"Fe",grp:"micro",unit:"мг",norm:{m:8,f:18},ds:"Перенос кислорода (гемоглобин)",
+ foods:[["Моллюски",28],["Какао",13.9],["Тыквенные семечки",8.8],["Чечевица",7.5],["Говяжья печень",6.5],["Говядина",2.7],["Шпинат",2.7]]},
+{sym:"Цинк",nm:"Zn",grp:"micro",unit:"мг",norm:{m:11,f:8},ds:"Иммунитет, тестостерон, заживление",
+ foods:[["Устрицы",39],["Говядина",12.3],["Тыквенные семечки",7.8],["Кунжут",7.8],["Кешью",5.6],["Говяжья печень",4]]},
+{sym:"Йод",nm:"I",grp:"micro",unit:"мкг",norm:{m:150,f:150},ds:"Гормоны щитовидной железы",
+ foods:[["Морская капуста",300],["Треска",110],["Креветки",35],["Молоко",30],["Яйцо",24],["Тунец",18]]},
+{sym:"Селен",nm:"Se",grp:"micro",unit:"мкг",norm:{m:55,f:55},ds:"Антиоксидант, щитовидная железа",
+ foods:[["Бразильский орех",1917],["Тунец",108],["Семечки подсолнечника",79],["Сардины",53],["Говяжья печень",40],["Яйцо",30]]},
+{sym:"Медь",nm:"Cu",grp:"micro",unit:"мг",norm:{m:0.9,f:0.9},ds:"Усвоение железа, гемоглобин, коллаген",
+ foods:[["Говяжья печень",9.8],["Устрицы",4.5],["Какао",3.8],["Кешью",2.2],["Семечки подсолнечника",1.8],["Фундук",1.7]]},
+{sym:"Марганец",nm:"Mn",grp:"micro",unit:"мг",norm:{m:2.3,f:1.8},ds:"Хрящи, обмен углеводов",
+ foods:[["Кедровые орехи",8.8],["Фундук",6.2],["Овёс",4.9],["Гречка",1.3],["Ананас",0.9],["Шпинат",0.9]]},
+{sym:"Фтор",nm:"F",grp:"micro",unit:"мг",norm:{m:4,f:3},ds:"Защита эмали от кариеса",approx:true,
+ foods:[["Чёрный чай (напиток)",0.37],["Морская рыба",0.15],["Креветки",0.2],["Грецкий орех",0.09],["Овёс",0.05]]},
+{sym:"Хром",nm:"Cr",grp:"micro",unit:"мкг",norm:{m:35,f:25},ds:"Регуляция сахара в крови",approx:true,
+ foods:[["Пивные дрожжи",112],["Говяжья печень",57],["Брокколи",11],["Говядина",8],["Виноградный сок",8],["Картофель",4]]},
+{sym:"Молибден",nm:"Mo",grp:"micro",unit:"мкг",norm:{m:45,f:45},ds:"Детокс, обмен веществ",
+ foods:[["Фасоль",130],["Чечевица",74],["Горох",70],["Овёс",35],["Говяжья печень",30],["Грецкий орех",18]]},
+{sym:"Кобальт",nm:"Co",grp:"micro",unit:"мкг",norm:{m:10,f:10},ds:"Составная часть витамина B12",approx:true,
+ foods:[["Моллюски",25],["Говяжья печень",19],["Скумбрия",12],["Рыба",8],["Свёкла",7],["Гречка",3]]},
+{sym:"Бор",nm:"B",grp:"micro",unit:"мг",norm:{m:2,f:2},ds:"Обмен кальция, магния и фосфора",approx:true,
+ foods:[["Изюм",2.2],["Миндаль",2.0],["Курага",2.1],["Фундук",1.6],["Авокадо",2.1],["Яблоко",0.3]]},
+{sym:"Кремний",nm:"Si",grp:"micro",unit:"мг",norm:{m:30,f:30},ds:"Эластичность сосудов, кости, связки",approx:true,
+ foods:[["Овёс",595],["Ячмень",233],["Просо",380],["Зелёная фасоль",26],["Банан",14],["Чечевица",30]]},
+{sym:"Ванадий",nm:"V",grp:"micro",unit:"мкг",norm:{m:20,f:20},ds:"Углеводный обмен, действие инсулина",approx:true,
+ foods:[["Грибы",35],["Шпинат",30],["Гречка",17],["Морепродукты",15],["Овёс",10],["Петрушка",6]]}
+];
+
+const GROUPS=[
+ {key:"fat",title:"Жирорастворимые витамины",color:"var(--fat)"},
+ {key:"water",title:"Водорастворимые витамины",color:"var(--water)"},
+ {key:"macro",title:"Макроэлементы",color:"var(--macro)"},
+ {key:"micro",title:"Микроэлементы",color:"var(--micro)"}
+];
+
+let SEX="f";
+
+/* ---------- Справочник ---------- */
+function fmt(n){ return (Math.round(n*100)/100).toString().replace(".",","); }
+function gramsFor(norm,per100){ return norm/per100*100; }
+
+function renderGroups(){
+  const root=document.getElementById("groups");
+  root.innerHTML="";
+  GROUPS.forEach(g=>{
+    const items=DATA.filter(d=>d.grp===g.key);
+    const h=document.createElement("div");
+    h.className="section-title";h.textContent=g.title;
+    root.appendChild(h);
+    const grid=document.createElement("div");grid.className="grid";
+    items.forEach(d=>{
+      const norm=d.norm[SEX];
+      const card=document.createElement("div");
+      card.className="el";card.style.borderLeftColor=g.color;
+      card.innerHTML=`<div class="sym">${d.sym}</div>
+        <div class="nm">${d.nm}</div>
+        <div class="ds">${d.ds}</div>
+        <div class="nr">Норма: ${fmt(norm)} ${d.unit}/день${d.approx?" *":""}</div>`;
+      card.onclick=()=>openModal(d);
+      grid.appendChild(card);
+    });
+    root.appendChild(grid);
+  });
+}
+
+function openModal(d){
+  const norm=d.norm[SEX];
+  const head=document.getElementById("mHead");
+  head.innerHTML=`<div class="sym">${d.sym}</div><h2>${d.nm}</h2><p>${d.ds}</p>
+    <div class="norms">
+      <div class="norm-pill">Женщины: ${fmt(d.norm.f)} ${d.unit}/день</div>
+      <div class="norm-pill">Мужчины: ${fmt(d.norm.m)} ${d.unit}/день</div>
+    </div>${d.approx?'<p style="margin-top:10px;font-size:12px">* норма ориентировочная</p>':''}`;
+  const body=document.getElementById("mBody");
+  const rows=[...d.foods].sort((a,b)=>b[1]-a[1]).map(f=>{
+    const g=gramsFor(norm,f[1]);
+    const ok=g<=300;
+    const gTxt = g>=1000 ? fmt(Math.round(g/10)*10) : fmt(Math.round(g));
+    return `<div class="food">
+      <div style="flex:1">
+        <div class="fn">${f[0]}</div>
+        <div class="fc">${fmt(f[1])} ${d.unit} на 100 г</div>
+        <span class="tag ${ok?'ok':'hi'}">${ok?'✓ '+gTxt+' г покрывает норму':'нужно ~'+gTxt+' г (много)'}</span>
+      </div>
+    </div>`;
+  }).join("");
+  body.innerHTML=`<h3>Чтобы восполнить дневную норму (${SEX==='f'?'женщины':'мужчины'}, ${fmt(norm)} ${d.unit}), нужно съесть:</h3>${rows}`;
+  document.getElementById("overlay").classList.add("open");
+}
+document.getElementById("modalX").onclick=()=>document.getElementById("overlay").classList.remove("open");
+document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")e.target.classList.remove("open");};
+
+/* ---------- Конструктор рациона ---------- */
+// Индекс продуктов: название -> {элемент.sym: содержание/100г}
+const FOODINDEX={};
+DATA.forEach(d=>{
+  d.foods.forEach(f=>{
+    if(!FOODINDEX[f[0]]) FOODINDEX[f[0]]={};
+    FOODINDEX[f[0]][d.sym]=f[1];
+  });
+});
+const FOODNAMES=Object.keys(FOODINDEX).sort((a,b)=>a.localeCompare(b,'ru'));
+const NORMMAP={};DATA.forEach(d=>NORMMAP[d.sym]=d);
+
+// приблизительная калорийность на 100 г (для справки)
+const KCAL={
+ "Говяжья печень":135,"Морковь":41,"Батат":86,"Курага":241,"Тыква":26,"Шпинат":23,"Яичный желток":322,"Сливочное масло":717,
+ "Жир печени трески":902,"Сельдь":158,"Скумбрия":205,"Лосось":208,"Тунец":132,"Масло зародышей пшеницы":884,"Подсолнечное масло":884,
+ "Семечки подсолнечника":584,"Миндаль":579,"Фундук":628,"Арахис":567,"Петрушка":36,"Капуста кале":49,"Брюссельская капуста":43,
+ "Брокколи":34,"Зелёный лук":32,"Шиповник":162,"Чёрная смородина":63,"Красный перец":31,"Киви":61,"Апельсин":47,"Клубника":32,
+ "Зародыши пшеницы":360,"Свинина":242,"Кедровые орехи":673,"Горох":81,"Овёс":389,"Скумбрия ":205,"Яйцо":143,"Грибы":22,"Молоко":60,
+ "Индейка":189,"Курица":165,"Авокадо":160,"Фисташки":560,"Банан":89,"Картофель":77,"Соя":446,"Овсянка":68,"Грецкий орех":654,
+ "Чечевица":116,"Спаржа":20,"Фасоль":127,"Говядина":250,"Сыр":402,"Моллюски":86,"Сыр пармезан":431,"Кунжут":573,"Сардины":208,
+ "Тофу":76,"Творог":98,"Тыквенные семечки":559,"Пшеничные отруби":216,"Рыба":140,"Какао":228,"Кешью":553,"Гречка":343,
+ "Поваренная соль":0,"Соевый соус":53,"Оливки":115,"Ветчина":145,"Хлеб":265,"Морская капуста":25,"Чеснок":149,"Лук":40,
+ "Устрицы":81,"Треска":82,"Креветки":99,"Бразильский орех":659,"Ананас":50,"Чёрный чай (напиток)":1,"Морская рыба":140,
+ "Пивные дрожжи":325,"Виноградный сок":60,"Изюм":299,"Яблоко":52,"Ячмень":354,"Просо":378,"Зелёная фасоль":31,"Свёкла":43,"Морепродукты":90,"Натто":212,"Гусиная печень":462
+};
+
+let PLATE=[]; // [{name, grams, forSym?}]
+let EDITMODE=false;
+
+function initSelect(){
+  const sel=document.getElementById("foodSelect");
+  sel.innerHTML=FOODNAMES.map(n=>`<option value="${n}">${n}</option>`).join("");
+}
+function computeTotals(){
+  const t={};DATA.forEach(d=>t[d.sym]=0);
+  PLATE.forEach(p=>{const pr=FOODINDEX[p.name]||{};for(const s in pr)t[s]+=pr[s]*p.grams/100;});
+  return t;
+}
+function addOrMerge(name,grams,forSym){
+  const ex=PLATE.find(p=>p.name===name);
+  if(ex){ex.grams+=grams;if(forSym&&!ex.forSym)ex.forSym=forSym;}
+  else PLATE.push(forSym?{name,grams,forSym}:{name,grams});
+}
+document.getElementById("addFood").onclick=()=>{
+  const name=document.getElementById("foodSelect").value;
+  const grams=Math.max(1,parseInt(document.getElementById("foodGrams").value)||100);
+  addOrMerge(name,grams);
+  renderPlate();renderCoverage();
+};
+
+// --- Автоподбор рациона до 100% по всем элементам ---
+// Жадно: на каждом шаге берём наименее покрытый элемент и добавляем один продукт,
+// затем пересчитываем всё. Так пересечения (один продукт закрывает много норм)
+// учитываются, и рацион не улетает далеко за 100%.
+function autoCompose(){
+  PLATE=[];
+  let guard=0;
+  while(guard++<250){
+    const totals=computeTotals();
+    let target=null,minPct=0.99;
+    DATA.forEach(d=>{
+      const pct=totals[d.sym]/d.norm[SEX];
+      if(pct<minPct){minPct=pct;target=d;}
+    });
+    if(!target) break; // все элементы ≥99%
+    const bf=bestFood(target,totals); // источник, дающий меньше всего лишка
+    addOrMerge(bf.food[0],bf.grams,target.sym);
+  }
+  trimPlate();
+  renderPlate();renderCoverage();
+}
+// сколько граммов нужно, чтобы закрыть дефицит элемента этим продуктом
+function gramsToFill(target,totals,per){
+  let g=(target.norm[SEX]-totals[target.sym])/per*100;
+  return Math.min(400,Math.max(5,Math.round(g/5)*5));
+}
+// среди источников целевого элемента выбираем тот, что меньше всего
+// перегружает уже покрытые элементы (минимум относительного избытка)
+function bestFood(target,totals){
+  const cands=target.foods.map(f=>{
+    const grams=gramsToFill(target,totals,f[1]);
+    let excess=0;
+    const prof=FOODINDEX[f[0]]||{};
+    for(const s in prof){
+      const add=prof[s]*grams/100;
+      const norm=NORMMAP[s].norm[SEX];
+      const over=(totals[s]+add)-norm;
+      if(over>0) excess+=Math.min(add,over)/norm;
+    }
+    return {food:f,grams,excess};
+  });
+  cands.sort((a,b)=>a.excess-b.excess);
+  return cands[Math.floor(Math.random()*Math.min(2,cands.length))]; // немного случайности
+}
+// все элементы покрыты (≥99% нормы)?
+function allCovered(){
+  const t=computeTotals();
+  return DATA.every(d=>t[d.sym]>=d.norm[SEX]*0.99);
+}
+// убираем избыток: уменьшаем/удаляем порции, пока все нормы держатся ≥100%
+function trimPlate(){
+  let changed=true;
+  while(changed){
+    changed=false;
+    for(let i=PLATE.length-1;i>=0;i--){
+      const saved=PLATE[i];
+      PLATE.splice(i,1);            // пробуем убрать продукт целиком
+      if(allCovered()){changed=true;continue;}
+      PLATE.splice(i,0,saved);      // вернуть, если без него норма падает
+      while(saved.grams>5){         // иначе ужимаем порцию по 5 г
+        saved.grams-=5;
+        if(!allCovered()){saved.grams+=5;break;}
+        changed=true;
+      }
+    }
+  }
+}
+document.getElementById("autoBtn").onclick=autoCompose;
+document.getElementById("clearBtn").onclick=()=>{PLATE=[];renderPlate();renderCoverage();};
+document.getElementById("byNutBtn").onclick=()=>{
+  EDITMODE=true;document.getElementById("editMode").checked=true;renderCoverage();
+  document.getElementById("coverage").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+document.getElementById("editMode").onchange=e=>{EDITMODE=e.target.checked;renderCoverage();};
+
+// заменить продукт на другой источник того же элемента
+function replaceItem(i,newName){
+  const sym=PLATE[i].forSym;
+  PLATE.splice(i,1);
+  const totals=computeTotals();
+  const d=DATA.find(x=>x.sym===sym);
+  const per=(FOODINDEX[newName]||{})[sym]||0;
+  let grams=100;
+  if(per>0){const def=Math.max(per*0.05,d.norm[SEX]-totals[sym]);grams=Math.min(400,Math.max(5,Math.round(def/per*100/5)*5));}
+  PLATE.splice(i,0,{name:newName,grams,forSym:sym});
+  renderPlate();renderCoverage();
+}
+// добавить продукт под конкретный элемент, доведя его до 100%
+function addForNutrient(sym,name){
+  const totals=computeTotals();
+  const d=DATA.find(x=>x.sym===sym);
+  const per=(FOODINDEX[name]||{})[sym]||0;
+  const def=Math.max(0,d.norm[SEX]-totals[sym]);
+  let grams=per>0?def/per*100:100;
+  grams=Math.min(400,Math.max(5,Math.round(grams/5)*5));
+  addOrMerge(name,grams,sym);
+  renderPlate();renderCoverage();
+}
+
+function renderPlate(){
+  const el=document.getElementById("plate");
+  if(!PLATE.length){el.innerHTML='<div class="empty">Пусто. Добавьте продукты или нажмите «Подобрать рацион на 100%».</div>';document.getElementById("kcalLine").textContent="";return;}
+  el.innerHTML=PLATE.map((p,i)=>{
+    let swap="";
+    if(p.forSym){
+      const d=DATA.find(x=>x.sym===p.forSym);
+      const opts=d.foods.map(f=>`<option value="${f[0]}" ${f[0]===p.name?'selected':''}>${f[0]}</option>`).join("");
+      swap=`<div class="pi-swap">↔ <select data-swap="${i}">${opts}</select><span>для «${p.forSym}»</span></div>`;
+    }
+    return `<div class="plate-item">
+      <div class="pi-main">
+        <span class="pn">${p.name}</span>
+        <input class="pg-in" type="number" min="1" value="${p.grams}" data-g="${i}"> г
+        <button data-i="${i}">×</button>
+      </div>${swap}</div>`;
+  }).join("");
+  el.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{PLATE.splice(+b.dataset.i,1);renderPlate();renderCoverage();});
+  el.querySelectorAll("input[data-g]").forEach(inp=>inp.onchange=()=>{PLATE[+inp.dataset.g].grams=Math.max(1,parseInt(inp.value)||1);renderPlate();renderCoverage();});
+  el.querySelectorAll("select[data-swap]").forEach(sel=>sel.onchange=()=>replaceItem(+sel.dataset.swap,sel.value));
+  let kcal=0;PLATE.forEach(p=>{kcal+=(KCAL[p.name]||0)*p.grams/100;});
+  document.getElementById("kcalLine").textContent="Итого примерно "+Math.round(kcal)+" ккал";
+}
+
+function renderCoverage(){
+  const cont=document.getElementById("coverage");
+  if(!PLATE.length && !EDITMODE){cont.innerHTML='<div class="empty">Добавьте продукты или нажмите «Подобрать рацион на 100%».</div>';return;}
+  const totals=computeTotals();
+  let html="";
+  GROUPS.forEach(g=>{
+    html+=`<div class="grp-h">${g.title}</div>`;
+    DATA.filter(d=>d.grp===g.key).forEach(d=>{
+      const norm=d.norm[SEX];
+      const pct=totals[d.sym]/norm*100;
+      const w=Math.min(100,pct);
+      let cls=pct>=100?'full':(pct>=50?'':'low');if(pct>150)cls='over';
+      let pick="";
+      if(EDITMODE){
+        const opts=d.foods.map(f=>`<option value="${f[0]}">${f[0]}</option>`).join("");
+        pick=`<div class="pick"><select data-nut="${d.sym}">${opts}</select><button data-add="${d.sym}">+ до 100%</button></div>`;
+      }
+      html+=`<div class="nutrow">
+        <div class="top"><b>${d.nm} · ${d.sym}</b><span class="pct" style="color:${pct>=100?'var(--accent)':'var(--muted)'}">${Math.round(pct)}%</span></div>
+        <div class="bar"><i class="${cls}" style="width:${w}%"></i></div>${pick}
+      </div>`;
+    });
+  });
+  cont.innerHTML=html;
+  cont.querySelectorAll("button[data-add]").forEach(b=>b.onclick=()=>{
+    const sym=b.dataset.add;
+    const sel=cont.querySelector('select[data-nut="'+sym+'"]');
+    addForNutrient(sym,sel.value);
+  });
+}
+
+/* ---------- Переключатели ---------- */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  const v=t.dataset.view;
+  document.getElementById("view-ref").style.display = v==="ref"?"":"none";
+  document.getElementById("view-diet").style.display = v==="diet"?"":"none";
+});
+function bindSex(id){
+  document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{
+    SEX=b.dataset.sex;
+    document.querySelectorAll("#sexSeg button, #sexSeg2 button").forEach(x=>{
+      x.classList.toggle("active",x.dataset.sex===SEX);
+    });
+    renderGroups();renderCoverage();
+  });
+}
+bindSex("sexSeg");bindSex("sexSeg2");
+
+/* init */
+renderGroups();initSelect();renderPlate();
+
+/* ---- PWA: service worker + кнопка установки ---- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+let deferredPrompt=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false;});
+installBtn.addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;installBtn.hidden=true;
+});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;});
+</script>
+</body>
+</html>
